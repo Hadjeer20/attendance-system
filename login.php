@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<!-- Student: Menzer Hafidha - G4 -->
+<!-- Student: STUDENT - G4 -->
 <html>
 <head>
     <title>Login</title>
