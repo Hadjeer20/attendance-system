@@ -1,6 +1,6 @@
 
 <?php
-//student:menzer hafidha G4
+//student:Menzer Hafidha G4
 
 // Connect to the attendance database
 $conn = new mysqli("localhost", "root", "", "attendance");
