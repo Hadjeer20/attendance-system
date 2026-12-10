@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<!-- Student: Menzer Hafidha - G4 -->
+<html>
+<head>
+    <title>Student Attendance</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+    <h2>Student Attendance</h2>
+
+    <button id="loadStudents">Load Students</button>
+
+    <div id="students"></div>
+
+    <script>
+        $("#loadStudents").click(function() {
+            $("#students").load("students.html");
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+Exercise 7: AJAX
+
+Use case:
+Loading the student list dynamically without reloading the page.
+
+Benefits:
+- Saves time.
+- Avoids reloading the entire page.
+- Improves user experience.
+- Makes the application more interactive.
+-->
