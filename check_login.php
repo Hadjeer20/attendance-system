@@ -1,66 +1,58 @@
 
 <?php
-//student:Menzer Hafidha G4
+// Implemented by: Menzer Hafidha G4
 
-// Connect to the attendance database
-$conn = new mysqli("localhost", "root", "", "attendance");
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+// Only accept form submissions
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: login.php");
+    exit();
 }
 
-// Extract username and password
-$username = $_POST['username'] ?? '';
+// 1. Connect to the attendance database
+$conn = new mysqli("localhost", "root", "", "attendance");
+if ($conn->connect_error) {
+    die("Connection failed.");
+}
+
+// 2. Extract username and password
+$username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
-// Search for the user
-$sql = "SELECT * FROM user_account WHERE username = ?";
-$stmt = $conn->prepare($sql);
+// 3. Search for the user
+$stmt = $conn->prepare("SELECT user_id, username, password, role FROM user_account WHERE username = ?");
 $stmt->bind_param("s", $username);
 $stmt->execute();
-
 $result = $stmt->get_result();
+$user = $result->fetch_assoc();   // null if no user found
 
-// Check if the user exists
-if ($result->num_rows > 0) {
+// 4. Verify the password (only if the user exists)
+if ($user && password_verify($password, $user['password'])) {
 
-    $user = $result->fetch_assoc();
+    // 5. Start session, regenerate ID, store session variables
+    session_start();
+    session_regenerate_id(true);
+    $_SESSION['user_id']  = $user['user_id'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['role']     = $user['role'];
 
-    // Verify the password
-    if (password_verify($password, $user['password'])) {
+    $stmt->close();
+    $conn->close();
 
-        // Start session and regenerate session ID
-        session_start();
-        session_regenerate_id(true);
-
-        // Store user information in session variables
-        $_SESSION['user_id'] = $user['user_id'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['role'] = $user['role'];
-
-        // Redirect according to user role
-        if ($user['role'] == 'student') {
-            header("Location: student.php");
-
-        } elseif ($user['role'] == 'prof') {
-            header("Location: professor.php");
-
-        } elseif ($user['role'] == 'admin') {
-            header("Location: admin.php");
-        }
-
-        exit();
-
+    // Redirect according to role
+    if ($user['role'] === 'student') {
+        header("Location: student.php");
+    } elseif ($user['role'] === 'prof') {
+        header("Location: professor.php");
+    } elseif ($user['role'] === 'admin') {
+        header("Location: admin.php");
     } else {
-        echo "Incorrect password!";
+        header("Location: login.php?error=1");
     }
-
-} else {
-    echo "User not found!";
+    exit();
 }
 
-// Close connection
+// 6. Same message for unknown user and wrong password
 $stmt->close();
 $conn->close();
-
-?>
+header("Location: login.php?error=1");
+exit();
