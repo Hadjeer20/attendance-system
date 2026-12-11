@@ -1,5 +1,5 @@
 <?php
-
+// Implemented by: kadri hadjer g3
 $email = trim($_POST["email"] ?? "");
 
 if ($email === "") {
