@@ -1,22 +1,37 @@
 <?php
-// Implemented by: kadri hadjer g3
-$email = trim($_POST["email"] ?? "");
 
-if ($email === "") {
-    echo "invalid";
-    exit;
+// 1. Receive the email sent by the AJAX request
+$email = $_POST['email'];
+
+// 2. Connect to MySQL
+$conn = new mysqli("localhost", "root", "");
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
 }
 
-try {
-   
-    $conn = mysqli_connect("localhost", "root", "", "attendance");
+// 3. Connect to the attendance database
+$conn->select_db("attendance");
 
-    $stmt = mysqli_prepare($conn, "SELECT user_id FROM user_account WHERE email = ?");
-    mysqli_stmt_bind_param($stmt, "s", $email);
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_store_result($stmt);
+// 4. Check whether the email already exists
+$sql = "SELECT user_id FROM user_account WHERE email = ?";
 
-    echo (mysqli_stmt_num_rows($stmt) > 0) ? "taken" : "available";
-} catch (mysqli_sql_exception $e) {
-    echo "error";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("s", $email);
+$stmt->execute();
+
+$result = $stmt->get_result();
+
+// 5. Return the appropriate response
+if ($result->num_rows > 0) {
+    echo "Email already used";
+} else {
+    echo "Email available";
 }
+
+// Close
+$stmt->close();
+$conn->close();
+
+?>
